@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão Esmeralda</title>
+<style>
+:root {
+  --bg: #f4f7f5; --card: #ffffff; --text: #1b2a24; --muted: #5f7169; --line: #dce5e0;
+  --emerald: #0f7a55; --emerald-dark: #0a5c40; --emerald-soft: #e3f3ec;
+  --red: #b42318; --red-soft: #fdecea; --amber: #a15c07; --amber-soft: #fdf3e2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1613; --card: #17211c; --text: #e6efe9; --muted: #93a69c; --line: #2a3a32;
+    --emerald: #2fbf88; --emerald-dark: #5fd3a5; --emerald-soft: #173a2c;
+    --red: #f27a6e; --red-soft: #3a1c19; --amber: #f0b54f; --amber-soft: #3a2c14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 15px; }
+header { background: var(--emerald); color: #fff; padding: 14px 16px; }
+@media (prefers-color-scheme: dark) { header { background: #0b3d2b; } }
+header h1 { margin: 0; font-size: 20px; letter-spacing: .3px; }
+header h1 span { opacity: .8; font-weight: 400; font-size: 14px; margin-left: 6px; }
+nav { display: flex; gap: 4px; padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--line);
+  overflow-x: auto; }
+nav button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 14px;
+  font: inherit; color: var(--muted); cursor: pointer; white-space: nowrap; }
+nav button.ativo { color: var(--emerald); border-bottom-color: var(--emerald); font-weight: 600; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.aba { display: none; } .aba.ativa { display: block; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.card .rot { color: var(--muted); font-size: 13px; }
+.card .val { font-size: 24px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+h2 { font-size: 16px; margin: 18px 0 10px; }
+.barra { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+input, select, textarea { font: inherit; color: var(--text); background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-width: 0; }
+input:focus, select:focus { outline: 2px solid var(--emerald); outline-offset: -1px; }
+.barra input[type=search] { flex: 1 1 200px; }
+.btn { font: inherit; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer;
+  background: var(--emerald); color: #fff; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .btn { color: #06251a; } }
+.btn.sec { background: var(--emerald-soft); color: var(--emerald-dark); }
+.btn.perigo { background: var(--red-soft); color: var(--red); }
+.btn.peq { padding: 5px 9px; font-size: 13px; font-weight: 500; }
+.tabela { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.tag.baixo { background: var(--red-soft); color: var(--red); }
+.tag.ok { background: var(--emerald-soft); color: var(--emerald-dark); }
+.tag.entrada { background: var(--emerald-soft); color: var(--emerald-dark); }
+.tag.saida { background: var(--amber-soft); color: var(--amber); }
+.tag.ajuste { background: var(--line); color: var(--text); }
+.vazio { padding: 24px; text-align: center; color: var(--muted); }
+.acoes { display: flex; gap: 6px; }
+dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; background: var(--card);
+  color: var(--text); width: min(520px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog form { padding: 18px; }
+dialog h3 { margin: 0 0 14px; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grade label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.grade .cheio { grid-column: 1 / -1; }
+@media (max-width: 480px) { .grade { grid-template-columns: 1fr; } }
+.rodape { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+#aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--text);
+  color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s;
+  pointer-events: none; max-width: calc(100vw - 32px); }
+#aviso.vis { opacity: 1; }
+#aviso.erro { background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+<header><h1>Gestão Esmeralda <span>controle de estoque</span></h1></header>
+<nav>
+  <button data-aba="painel" class="ativo">Painel</button>
+  <button data-aba="produtos">Produtos</button>
+  <button data-aba="movs">Movimentações</button>
+</nav>
+<main>
+  <section id="painel" class="aba ativa">
+    <div class="cards">
+      <div class="card"><div class="rot">Produtos cadastrados</div><div class="val" id="r-prod">–</div></div>
+      <div class="card"><div class="rot">Itens em estoque</div><div class="val" id="r-itens">–</div></div>
+      <div class="card"><div class="rot">Valor de custo</div><div class="val" id="r-custo">–</div></div>
+      <div class="card"><div class="rot">Valor de venda</div><div class="val" id="r-venda">–</div></div>
+    </div>
+    <h2>Estoque baixo</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Código</th><th>Produto</th><th class="num">Saldo</th><th class="num">Mínimo</th><th></th></tr></thead>
+      <tbody id="t-baixo"></tbody>
+    </table></div>
+    <h2>Últimas movimentações</h2>
+    <div class="tabela"><table>
+      <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="num">Qtd.</th><th class="num">Saldo</th></tr></thead>
+      <tbody id="t-ultimas"></tbody>
+    </table></div>
+  </section>
+
+  <section id="produtos" class="aba">
+    <div class="barra">
+      <input type="search" id="busca" placeholder="Buscar por nome, código ou categoria">
+      <button class="btn" id="novo-prod">+ Novo produto</button>
+    </div>
+    <div class="tabela"><table>
+      <thead><tr><th>Código</th><th>Produto</th><th>Categoria</th><th class="num">Saldo</th>
+        <th class="num">Custo</th><th class="num">Venda</th><th>Situação</th><th></th></tr></thead>
+      <tbody id="t-prod"></tbody>
+    </table></div>
+  </section>
+
+  <section id="movs" class="aba">
+    <div class="barra">
+      <select id="filtro-mov"><option value="">Todos os produtos</option></select>
+      <button class="btn" id="nova-mov">+ Nova movimentação</button>
+    </div>
+    <div class="tabela"><table>
+      <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="num">Qtd.</th>
+        <th class="num">Saldo após</th><th>Observação</th></tr></thead>
+      <tbody id="t-movs"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<dialog id="dlg-prod"><form method="dialog" id="f-prod">
+  <h3 id="dlg-prod-tit">Novo produto</h3>
+  <div class="grade">
+    <label>Código<input name="codigo" required maxlength="50"></label>
+    <label>Unidade<input name="unidade" value="un" maxlength="20"></label>
+    <label class="cheio">Nome<input name="nome" required maxlength="200"></label>
+    <label class="cheio">Categoria<input name="categoria" maxlength="100"></label>
+    <label>Preço de custo (R$)<input name="preco_custo" type="number" min="0" step="0.01" value="0"></label>
+    <label>Preço de venda (R$)<input name="preco_venda" type="number" min="0" step="0.01" value="0"></label>
+    <label>Estoque mínimo<input name="estoque_minimo" type="number" min="0" step="any" value="0"></label>
+    <label id="lbl-qtd-ini">Quantidade inicial<input name="quantidade_inicial" type="number" min="0" step="any" value="0"></label>
+  </div>
+  <div class="rodape">
+    <button class="btn sec" value="cancelar" formnovalidate>Cancelar</button>
+    <button class="btn" value="ok">Salvar</button>
+  </div>
+</form></dialog>
+
+<dialog id="dlg-mov"><form method="dialog" id="f-mov">
+  <h3>Nova movimentação</h3>
+  <div class="grade">
+    <label class="cheio">Produto<select name="produto_id" required></select></label>
+    <label>Tipo<select name="tipo">
+      <option value="entrada">Entrada</option>
+      <option value="saida">Saída</option>
+      <option value="ajuste">Ajuste (definir saldo)</option>
+    </select></label>
+    <label>Quantidade<input name="quantidade" type="number" min="0" step="any" required></label>
+    <label class="cheio">Observação<input name="observacao" maxlength="300" placeholder="Ex.: compra fornecedor, venda balcão"></label>
+  </div>
+  <div class="rodape">
+    <button class="btn sec" value="cancelar" formnovalidate>Cancelar</button>
+    <button class="btn" value="ok">Registrar</button>
+  </div>
+</form></dialog>
+
+<div id="aviso"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const num = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
+const data = s => new Date(s).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nomesTipo = { entrada: "Entrada", saida: "Saída", ajuste: "Ajuste" };
+let produtos = [];
+let editandoId = null;
+
+async function api(caminho, opcoes = {}) {
+  const r = await fetch("/api" + caminho, {
+    headers: { "Content-Type": "application/json" }, ...opcoes,
+    body: opcoes.body ? JSON.stringify(opcoes.body) : undefined,
+  });
+  if (r.status === 204) return null;
+  const corpo = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const d = corpo.detail;
+    throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map(e => e.msg).join("; ") : "Erro " + r.status);
+  }
+  return corpo;
+}
+
+function avisar(msg, erro = false) {
+  const a = $("#aviso");
+  a.textContent = msg; a.className = "vis" + (erro ? " erro" : "");
+  clearTimeout(a._t); a._t = setTimeout(() => a.className = "", 3200);
+}
+
+function vazio(tbody, colunas, msg) {
+  tbody.innerHTML = `<tr><td colspan="${colunas}" class="vazio">${msg}</td></tr>`;
+}
+
+function linhaMov(m, completa) {
+  return `<tr><td>${data(m.criado_em)}</td><td>${esc(m.produto_nome)}</td>
+    <td><span class="tag ${m.tipo}">${nomesTipo[m.tipo]}</span></td>
+    <td class="num">${num(m.quantidade)}</td><td class="num">${num(m.saldo_apos)}</td>
+    ${completa ? `<td>${esc(m.observacao)}</td>` : ""}</tr>`;
+}
+
+async function carregarPainel() {
+  const [r, movs] = await Promise.all([api("/resumo"), api("/movimentacoes?limite=8")]);
+  $("#r-prod").textContent = num(r.total_produtos);
+  $("#r-itens").textContent = num(r.total_itens);
+  $("#r-custo").textContent = brl(r.valor_custo);
+  $("#r-venda").textContent = brl(r.valor_venda);
+  const tb = $("#t-baixo");
+  if (!r.estoque_baixo.length) vazio(tb, 5, "Nenhum produto abaixo do mínimo.");
+  else tb.innerHTML = r.estoque_baixo.map(p => `<tr><td>${esc(p.codigo)}</td><td>${esc(p.nome)}</td>
+    <td class="num">${num(p.quantidade)}</td><td class="num">${num(p.estoque_minimo)}</td>
+    <td><button class="btn sec peq" onclick="abrirMov(${p.id}, 'entrada')">Dar entrada</button></td></tr>`).join("");
+  const tu = $("#t-ultimas");
+  if (!movs.length) vazio(tu, 5, "Nenhuma movimentação ainda.");
+  else tu.innerHTML = movs.map(m => linhaMov(m, false)).join("");
+}
+
+async function carregarProdutos() {
+  const busca = $("#busca").value.trim();
+  const lista = await api("/produtos" + (busca ? "?busca=" + encodeURIComponent(busca) : ""));
+  if (!busca) produtos = lista;
+  const tb = $("#t-prod");
+  if (!lista.length) return vazio(tb, 8, busca ? "Nada encontrado." : "Nenhum produto cadastrado. Clique em “+ Novo produto”.");
+  tb.innerHTML = lista.map(p => `<tr>
+    <td>${esc(p.codigo)}</td><td>${esc(p.nome)}</td><td>${esc(p.categoria)}</td>
+    <td class="num">${num(p.quantidade)} ${esc(p.unidade)}</td>
+    <td class="num">${brl(p.preco_custo)}</td><td class="num">${brl(p.preco_venda)}</td>
+    <td><span class="tag ${p.estoque_baixo ? "baixo" : "ok"}">${p.estoque_baixo ? "Estoque baixo" : "OK"}</span></td>
+    <td><div class="acoes">
+      <button class="btn sec peq" onclick="abrirMov(${p.id}, 'entrada')">Entrada</button>
+      <button class="btn sec peq" onclick="abrirMov(${p.id}, 'saida')">Saída</button>
+      <button class="btn sec peq" onclick="editarProd(${p.id})">Editar</button>
+      <button class="btn perigo peq" onclick="excluirProd(${p.id})">Excluir</button>
+    </div></td></tr>`).join("");
+}
+
+async function carregarMovs() {
+  const id = $("#filtro-mov").value;
+  const movs = await api("/movimentacoes?limite=300" + (id ? "&produto_id=" + id : ""));
+  const tb = $("#t-movs");
+  if (!movs.length) vazio(tb, 6, "Nenhuma movimentação.");
+  else tb.innerHTML = movs.map(m => linhaMov(m, true)).join("");
+}
+
+function preencherSelects() {
+  const opts = produtos.map(p => `<option value="${p.id}">${esc(p.codigo)} — ${esc(p.nome)}</option>`).join("");
+  const f = $("#filtro-mov"), atual = f.value;
+  f.innerHTML = `<option value="">Todos os produtos</option>` + opts; f.value = atual;
+  $("#f-mov").produto_id.innerHTML = opts;
+}
+
+async function atualizarTudo() {
+  try {
+    produtos = await api("/produtos");
+    preencherSelects();
+    await Promise.all([carregarPainel(), carregarProdutos(), carregarMovs()]);
+  } catch (e) { avisar(e.message, true); }
+}
+
+// abas
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("ativo", x === b));
+  document.querySelectorAll(".aba").forEach(s => s.classList.toggle("ativa", s.id === b.dataset.aba));
+});
+
+// produtos
+$("#novo-prod").onclick = () => {
+  editandoId = null;
+  const f = $("#f-prod"); f.reset();
+  $("#dlg-prod-tit").textContent = "Novo produto";
+  $("#lbl-qtd-ini").style.display = "";
+  $("#dlg-prod").showModal();
+};
+window.editarProd = id => {
+  const p = produtos.find(x => x.id === id); if (!p) return;
+  editandoId = id;
+  const f = $("#f-prod");
+  for (const k of ["codigo", "nome", "categoria", "unidade", "preco_custo", "preco_venda", "estoque_minimo"]) f[k].value = p[k];
+  $("#dlg-prod-tit").textContent = "Editar produto";
+  $("#lbl-qtd-ini").style.display = "none";
+  $("#dlg-prod").showModal();
+};
+window.excluirProd = async id => {
+  const p = produtos.find(x => x.id === id);
+  if (!confirm(`Excluir "${p ? p.nome : id}" e todo o histórico de movimentações dele?`)) return;
+  try { await api("/produtos/" + id, { method: "DELETE" }); avisar("Produto excluído."); atualizarTudo(); }
+  catch (e) { avisar(e.message, true); }
+};
+$("#dlg-prod").addEventListener("close", async () => {
+  if ($("#dlg-prod").returnValue !== "ok") return;
+  const f = $("#f-prod");
+  const corpo = {
+    codigo: f.codigo.value, nome: f.nome.value, categoria: f.categoria.value, unidade: f.unidade.value,
+    preco_custo: +f.preco_custo.value || 0, preco_venda: +f.preco_venda.value || 0,
+    estoque_minimo: +f.estoque_minimo.value || 0,
+  };
+  try {
+    if (editandoId) await api("/produtos/" + editandoId, { method: "PUT", body: corpo });
+    else await api("/produtos", { method: "POST", body: { ...corpo, quantidade_inicial: +f.quantidade_inicial.value || 0 } });
+    avisar("Produto salvo."); atualizarTudo();
+  } catch (e) { avisar(e.message, true); }
+});
+let buscaT; $("#busca").oninput = () => { clearTimeout(buscaT); buscaT = setTimeout(carregarProdutos, 250); };
+
+// movimentações
+window.abrirMov = (id, tipo) => {
+  if (!produtos.length) return avisar("Cadastre um produto primeiro.", true);
+  const f = $("#f-mov"); f.reset();
+  if (id) f.produto_id.value = id;
+  if (tipo) f.tipo.value = tipo;
+  $("#dlg-mov").showModal(); f.quantidade.focus();
+};
+$("#nova-mov").onclick = () => abrirMov(+$("#filtro-mov").value || null);
+$("#filtro-mov").onchange = carregarMovs;
+$("#dlg-mov").addEventListener("close", async () => {
+  if ($("#dlg-mov").returnValue !== "ok") return;
+  const f = $("#f-mov");
+  try {
+    await api("/movimentacoes", { method: "POST", body: {
+      produto_id: +f.produto_id.value, tipo: f.tipo.value,
+      quantidade: +f.quantidade.value, observacao: f.observacao.value } });
+    avisar("Movimentação registrada."); atualizarTudo();
+  } catch (e) { avisar(e.message, true); }
+});
+
+atualizarTudo();
+</script>
+</body>
+</html>
